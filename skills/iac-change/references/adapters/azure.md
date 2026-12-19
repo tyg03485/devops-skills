@@ -1,5 +1,12 @@
 # Azure traps for Terraform changes
 
+> **Adapter: concrete examples, not recommendations.** Written 2026-12.
+> Product names, configuration keys, syntax and lifecycle status in this file
+> go out of date. Before using anything here, check it against the current
+> documentation for the version in use; where they differ, the documentation
+> wins. The skill's method does not depend on this file; it only saves lookup
+> time for the products named.
+
 Provider behaviour changes between major versions of `hashicorp/azurerm`.
 Check the docs for the version pinned in the repo.
 

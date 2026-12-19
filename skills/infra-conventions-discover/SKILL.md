@@ -8,7 +8,7 @@ metadata:
 
 # Discover infrastructure conventions
 
-Teams that split Terraform across layered repos usually do have rules for
+Teams that split infrastructure code across layered repos usually do have rules for
 naming, IP ranges and where things belong. The rules are just spread over
 READMEs, variable validations, CI policies, module code and people's heads,
 and half the tree is mid-migration from an old layout to a new one. This
@@ -35,15 +35,18 @@ never edit the scanned repos.
 
 ### 1. Map repos and layers
 
-For each repo record: what it provisions, its state backend and key layout,
+For each repo (or layer) record its tool facts: which IaC tool and version
+floor, whether the dependency lock file is committed, where plans run.
+Then record: what it provisions, its state backend and key layout,
 how it consumes other layers (remote state, data sources, outputs passed via
 CI, a shared variables repo), and how changes are applied (CI pipeline,
-Atlantis, a person). Useful signals:
+a pull-request automation bot such as Atlantis, a person). Useful signals:
 
-- `backend` blocks and `terraform_remote_state` / `data "..."` lookups show
-  the dependency graph between layers.
-- CI files (`.github/workflows`, `.gitlab-ci.yml`, `atlantis.yaml`, Terragrunt
-  `terragrunt.hcl` / `root.hcl`) show apply order and which directories are
+- State backend settings and remote-state reads or data lookups show the
+  dependency graph between layers.
+- CI pipeline definitions, PR automation configs and wrapper or
+  orchestration configs (for example Terragrunt dependency blocks or linked
+  stacks) show apply order, cross-layer interfaces and which directories are
   live.
 - `CODEOWNERS` shows who owns each layer.
 
@@ -62,8 +65,8 @@ evidence, don't guess:
   wrapper module).
 - `git log --since=6.months --format='%ad %s' --date=short -- <dir>` per
   candidate directory: where new resources land now is usually the standard.
-- `moved`, `import` and `removed` blocks, and migration scripts, which show
-  what is being moved and to where.
+- Declarative move, import and forget instructions, and migration scripts,
+  which show what is being moved and to where.
 - CI that still plans a directory vs CI that skips it.
 
 For each area (for example networking, clusters, buckets, IAM) write:
@@ -77,16 +80,15 @@ Look in this order, because enforced rules beat written ones:
 
 1. `validation` blocks on variables (regexes), and naming `locals` or a
    naming module that composes names from env/region/purpose.
-2. Policy-as-code: tflint custom rules, OPA/conftest, Sentinel, Checkov
-   custom checks.
+2. Policy-as-code and linter rules the CI runs (for example tflint rules,
+   OPA/conftest, Sentinel, Checkov).
 3. READMEs and contributing guides.
 4. Observed names: sample real names per resource type and infer the
    pattern. Mark inferred patterns as `inferred` with three examples.
 
-Record per resource type: pattern, length limits that the cloud imposes
-(for example GCS bucket names are global and 3-63 chars; GKE names are
-<= 40 chars; S3 bucket names are global; Azure storage account names are
-3-24 lowercase alphanumerics), and who enforces it.
+Record per resource type: pattern, the limits the cloud imposes (length,
+allowed characters, global uniqueness; check the provider's current naming
+rules), and who enforces it.
 
 ### 4. IP address plan
 
@@ -107,7 +109,12 @@ Record per resource type: pattern, length limits that the cloud imposes
 
 ### 5. Everything else that a reviewer would check
 
-Required labels/tags, module sources and version pinning, provider version
+How secrets are kept out of state and plan artifacts and who may read
+those artifacts; the drift policy (who reconciles, scheduled drift checks,
+which "ignore changes" uses are allowed); which policy engine runs and on
+what; how unmanaged (hand-made) objects are found and adopted. Required labels/tags, Kubernetes workload rules (Pod Security levels,
+registries, resource policy, required labels; look in chart defaults,
+admission policies and namespace labels), module sources and version pinning, provider version
 policy, state layout, secrets handling, regions allowed, deletion protection
 defaults, and the change process (who plans, who applies, required reviews).
 
@@ -131,6 +138,8 @@ on it. Do not commit it for them unless they ask.
 ## Never
 
 - Write the conventions, real CIDRs, account/project IDs or repo names into
-  a public location, including this skills repo.
-- Treat one example as a rule.
-- Edit or reformat the scanned repos.
+  a public location, including this skills repo: they describe one
+  organisation's estate.
+- Treat one example as a rule: inferred patterns stay marked inferred until
+  someone confirms them.
+- Edit or reformat the scanned repos: discovery is read-only.

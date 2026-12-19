@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Add a new GKE node pool with spot VMs to the staging cluster in our infra repos",
+    "should_trigger": true
+  },
+  {
+    "query": "We need a private service connect endpoint so the analytics project can reach the model gateway",
+    "should_trigger": true
+  },
+  {
+    "query": "Move the logs bucket from the legacy repo into the new storage layer without recreating it",
+    "should_trigger": true
+  },
+  {
+    "query": "Create an S3 bucket for model artifacts following our conventions",
+    "should_trigger": true
+  },
+  {
+    "query": "Rename this module instance in terraform without destroying the resources",
+    "should_trigger": true
+  },
+  {
+    "query": "Review this terraform diff for problems",
+    "should_trigger": false
+  },
+  {
+    "query": "Why did terraform apply fail with a state lock error yesterday?",
+    "should_trigger": false
+  },
+  {
+    "query": "Write an RFC for a new credential gateway",
+    "should_trigger": false
+  },
+  {
+    "query": "Collect our naming rules from all repos",
+    "should_trigger": false
+  },
+  {
+    "query": "Is my Deployment's PDB correct?",
+    "should_trigger": false
+  }
+]

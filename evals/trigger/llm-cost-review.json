@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Why did LLM spend jump last week, and what can we route to cheaper models?",
+    "should_trigger": true
+  },
+  {
+    "query": "Do a monthly cost review of our LiteLLM gateway",
+    "should_trigger": true
+  },
+  {
+    "query": "Which models should we be using now for extraction vs chat?",
+    "should_trigger": true
+  },
+  {
+    "query": "Tune our gateway config for fallbacks, retries and caching to cut cost",
+    "should_trigger": true
+  },
+  {
+    "query": "Is provisioned throughput worth it for our baseline traffic?",
+    "should_trigger": true
+  },
+  {
+    "query": "The gateway is throwing 429s right now, find out why",
+    "should_trigger": false
+  },
+  {
+    "query": "Compare cloud VM prices for our batch jobs",
+    "should_trigger": false
+  },
+  {
+    "query": "Write an RFC for per-team budgets",
+    "should_trigger": false
+  },
+  {
+    "query": "What's the cheapest GPU instance on AWS?",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain how prompt caching works",
+    "should_trigger": false
+  }
+]

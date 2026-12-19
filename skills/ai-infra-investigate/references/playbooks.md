@@ -1,8 +1,8 @@
 # Failure playbooks for AI infrastructure
 
 Each playbook: the competing hypotheses and the signals that separate them.
-Metric names differ by product and version: discover them first (see
-signal-adapters.md); names below are examples to confirm.
+Metric and log names differ by product and version: discover them first
+(see signals.md).
 
 ## P1. 429s / rate limited
 
@@ -22,16 +22,15 @@ signal-adapters.md); names below are examples to confirm.
 - Check prompt size distribution (long context is slow), provider status,
   gateway CPU throttling, connection pool exhaustion to upstream or DB, DNS
   latency.
-- Self-hosted: queue length and running requests on the server (vLLM exposes
-  metrics like `vllm:num_requests_waiting`, `vllm:num_requests_running`,
-  `vllm:time_to_first_token_seconds`; names to confirm for your version).
+- Self-hosted: waiting vs running requests and time to first token from the
+  serving engine's own metrics.
 
 ## P3. Gateway 5xx
 
 - DB unreachable or slow (key lookups, spend logging): DB connection errors in
   gateway logs; DB CPU/connections at limit; failures on admin endpoints too.
-- Redis issues (rate limit / router state / cache): Redis timeouts in logs;
-  evictions; memory at max.
+- Cache issues (rate-limit counters, routing state, response cache): cache
+  timeouts in logs; evictions; memory at max.
 - Bad config reload or deploy: errors start at a rollout; only new pods fail.
 - Callback/exporter (observability) blocking the request path: errors mention
   the callback; latency tracks the tracing backend's latency.
@@ -67,17 +66,29 @@ per-deployment success counts over time.
   drains; node pressure and evictions.
 - Probes: liveness that fails under load causes restart storms.
 
-## P7. Self-hosted serving (vLLM, SGLang, TGI, Triton)
+### Kubernetes failure modes worth checking explicitly
 
-- GPU OOM at load or under long contexts: max model length vs GPU memory
+| Mode | Pivotal signal | Corroborate with |
+|---|---|---|
+| CPU throttling mistaken for an app error | high throttled-period ratio with low average CPU | latency spikes aligned with throttling |
+| Endpoint removal racing termination | 5xx bursts exactly during rollouts or scale-in | no pre-stop delay; grace period shorter than drain |
+| Autoscaler held back by unready pods | desired replicas flat while load rises | readiness failures, slow start-up |
+| Quota exhausted | pods not created, "failed create" events | namespace quota usage at limit |
+| Admission webhook down | creates/updates rejected cluster-wide | webhook pod or endpoint unavailable, failure policy "fail" |
+| Disruption budget deadlock | node drains stuck during upgrades | budget allowing zero disruptions |
+| DNS lookup amplification | high DNS query rate and latency for external names | search-domain expansion settings, many short-lived connections |
+
+## P7. Self-hosted serving engines
+
+- Accelerator out-of-memory at load or under long contexts: max context length vs accelerator memory
   utilisation setting; engine logs at startup.
 - KV cache full: cache usage near 100%, waiting requests rising, preemptions
   increasing.
 - Cold starts: model download/load time on new pods; scale-to-zero settings.
-- Node/GPU faults: XID errors in node logs, device plugin errors, pods pending
-  for GPU.
+- Node or accelerator faults: hardware error codes in node logs, device
+  plugin errors, pods pending for accelerators.
 
-## P8. Cost spike
+## P8. Cost spike (sudden, during an incident)
 
 - Token usage by key/team/model over time; requests vs tokens per request.
 - Retries and fallbacks to pricier models.
@@ -98,3 +109,12 @@ never values), recent IAM changes.
   DB connections at max; often after a replica scale-up (pods x pool size).
 - Slow queries / locks during migrations or spend aggregation jobs.
 - Disk full on the DB or the OLAP store.
+
+## P11. Observability cost or ingestion spike
+
+- A label or field with a value per request, user, prompt or session
+  (unbounded cardinality); histogram bucket explosion; debug logging left on.
+- Signals: active series or ingestion rate step change aligned with a deploy;
+  top series by label; log volume by stream.
+- Suggest (for a human): drop or hash the label at the source or in the
+  collector, sample, or move the detail to traces.

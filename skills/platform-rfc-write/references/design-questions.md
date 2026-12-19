@@ -4,6 +4,11 @@ Answer each in a line or two. Mark **V** (verified, with source) or **A**
 (assumed). Unknown -> Open question.
 
 ## 1. Trust boundaries and identity chain
+- Name the mechanisms you rely on (for example OAuth 2.0 / OIDC, token
+  exchange, mTLS workload identity, sender-constrained tokens) and, for each,
+  how it delivers: verified identity per hop, traceable delegation, scoping,
+  holder binding, revocation lag, fail-closed behaviour, auditability. Use the
+  same questions for any newer paradigm you consider.
 - What are the principals? (end user, tenant, platform service, agent or
   sandbox instance, scheduled job, admin, external SaaS)
 - Which components run code or prompts the platform does not control?
@@ -49,8 +54,8 @@ Answer each in a line or two. Mark **V** (verified, with source) or **A**
 - Schema changes: expand/contract so old and new versions run together.
 
 ## 5. Untrusted code, LLM and egress
-- Isolation tier for user code: container only, gVisor/Kata, microVM, separate
-  node pool, separate cluster/project/account? Why is it enough for the threat?
+- Isolation tier for user code: container only, sandboxed runtime, VM-level
+  isolation (e.g. gVisor, Kata, microVMs), separate node pool, separate cluster/project/account? Why is it enough for the threat?
 - Resource limits: CPU, memory, disk, processes, wall time, GPU.
 - Egress: allowlist or open? Enforced where (proxy, network policy, firewall)?
   Can the sandbox reach metadata endpoints, the cluster API, internal services?

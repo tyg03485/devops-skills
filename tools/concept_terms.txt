@@ -1,0 +1,22 @@
+# Mechanism-, mode- and feature-level names inside an ecosystem. They date
+# faster than the ecosystems themselves (Kubernetes, Terraform, Istio, Cilium,
+# LiteLLM and the like, which skills may name freely).
+#
+# In a skill body or a method reference, a paragraph, list item or table row
+# that names one of these must
+# present it as an example (contain "e.g.", "for example", "such as" or
+# "example"), never as the answer. Version-specific facts and config keys go
+# in references/adapters/*.md, which are exempt. One case-insensitive regex
+# per line.
+\biptables\b
+\bipvs\b
+\bnftables\b
+\bebpf\b
+\bztunnel\b
+\bwaypoint\b
+\bwireguard\b|\bipsec\b
+\bkube-proxy replacement\b
+\bmodel_list\b|\brouter_settings\b|\blitellm_settings\b
+\bsimple-shuffle\b|\bleast-busy\b|\blatency-based-routing\b|\bcost-based-routing\b|\busage-based-routing\b
+\bmoved\s*\{|\bremoved\s*\{|\bimport\s*\{
+\b_iam_policy\b|\b_iam_binding\b|\b_iam_member\b

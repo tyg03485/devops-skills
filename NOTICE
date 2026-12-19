@@ -1,0 +1,25 @@
+devops-skills
+Copyright 2026 the devops-skills contributors. Licensed under Apache-2.0.
+
+Some skills adapt ideas and patterns (rewritten, not copied) from these
+projects, with thanks:
+
+- VictoriaMetrics/skills (Apache-2.0): investigation phases, discovery before
+  querying, query-cost discipline, alert-state-first, hypothesis stop rule.
+- elastic/agent-skills (Apache-2.0): confidence calibration, signal hierarchy,
+  subpopulation comparison, Kubernetes failure-mode table, GenAI telemetry
+  pitfalls, SLO targets from baselines and burn-rate alerting.
+- nik-kale/sre-skills (MIT): production-readiness areas, rollback plan,
+  runbook structure and quality gate, fallback severity scale, response-action
+  effect tracking.
+- antonbabenko/terraform-skill (Apache-2.0): tool-version facts first,
+  secrets in plan and state, refactor traps, keeping upgrades out of
+  functional changes, risk categories.
+- anthropics/skills skill-creator (Apache-2.0): description and trigger-eval
+  practices.
+
+Ideas only, no text reused (MPL-2.0 or no license): hashicorp/agent-skills
+(import of unmanaged objects, test commands that create resources, policy
+results on unchanged resources, linked stacks), ahmedasmar/devops-claude-skills
+(unit economics, commitment fit, detection audit), anthropics/skills
+doc-coauthoring (interview, drafting order, fresh-reader test).

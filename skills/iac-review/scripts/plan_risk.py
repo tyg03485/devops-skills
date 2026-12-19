@@ -5,6 +5,9 @@ Reads the JSON form of a saved plan and prints a Markdown report of:
   * deletes and replaces (with the attributes that force the replace)
   * authoritative IAM resources being created or changed
   * changes to resource types that usually carry a large blast radius
+  * imports, moves (address changes) and forgets, so refactors can be checked
+    against "moves/imports only, zero destroys"
+  * drift detected since the last apply, kept apart from the diff
   * no-op / read-only plans, so "nothing to do" is explicit
 
 Usage:
@@ -75,11 +78,27 @@ def _replace_paths(change: dict[str, Any]) -> list[str]:
 
 def analyse(plan: dict[str, Any]) -> dict[str, Any]:
     findings: list[dict[str, Any]] = []
-    counts = {"create": 0, "update": 0, "delete": 0, "replace": 0, "no-op": 0, "read": 0}
+    counts = {"create": 0, "update": 0, "delete": 0, "replace": 0, "no-op": 0, "read": 0,
+              "import": 0, "move": 0, "forget": 0}
+    refactors: list[dict[str, Any]] = []
 
     for rc in plan.get("resource_changes", []) or []:
-        actions = rc.get("change", {}).get("actions", [])
+        change = rc.get("change", {})
+        actions = change.get("actions", [])
         addr = rc.get("address", "?")
+        reason = rc.get("action_reason")
+        if change.get("importing") is not None:
+            counts["import"] += 1
+            refactors.append({"kind": "import", "address": addr,
+                              "detail": f"id {change['importing'].get('id', '?')}; then {'/'.join(actions)}"})
+        if rc.get("previous_address"):
+            counts["move"] += 1
+            refactors.append({"kind": "move", "address": addr,
+                              "detail": f"from {rc['previous_address']}; then {'/'.join(actions)}"})
+        if "forget" in actions:  # newer Terraform/OpenTofu versions; verify for yours
+            counts["forget"] += 1
+            refactors.append({"kind": "forget", "address": addr, "detail": "removed from state, object kept"})
+            continue
         rtype = rc.get("type", "")
         mode = rc.get("mode", "managed")
         if mode == "data":
@@ -114,6 +133,8 @@ def analyse(plan: dict[str, Any]) -> dict[str, Any]:
                 rp = _replace_paths(rc.get("change", {}))
                 order = "create-before-destroy" if actions[0] == "create" else "destroy-before-create"
                 detail = f"{order}; forced by: {', '.join(rp) if rp else 'unknown (check plan)'}"
+            if reason:
+                detail = (detail + "; " if detail else "") + f"reason: {reason}"
             findings.append({
                 "severity": sev, "kind": kind, "address": addr, "type": rtype,
                 "why": ("high blast-radius type; " if big else "") + (detail or "resource removed"),
@@ -129,15 +150,16 @@ def analyse(plan: dict[str, Any]) -> dict[str, Any]:
                 "why": "in-place update to a high blast-radius type; read the attribute diff",
             })
 
-    # Resources Terraform will forget about without destroying (removed blocks / state rm).
+    # Changes made outside the IaC tool since the last apply. Applying this plan
+    # may silently revert them, so they are reported apart from the diff.
     for rc in plan.get("resource_drift", []) or []:
         findings.append({
             "severity": "info", "kind": "drift", "address": rc.get("address", "?"),
-            "type": rc.get("type", ""), "why": "changed outside Terraform since last apply",
+            "type": rc.get("type", ""), "why": "changed outside the IaC tool since the last apply; applying this plan may revert it",
         })
 
     findings.sort(key=lambda f: -SEVERITY_ORDER.get(f["severity"], 0))
-    return {"counts": counts, "findings": findings,
+    return {"counts": counts, "findings": findings, "refactors": refactors,
             "terraform_version": plan.get("terraform_version", "?")}
 
 
@@ -147,14 +169,22 @@ def to_markdown(result: dict[str, Any]) -> str:
         "## Plan risk summary",
         "",
         f"create {c.get('create', 0)}, update {c.get('update', 0)}, replace {c.get('replace', 0)}, "
-        f"delete {c.get('delete', 0)}, unchanged {c.get('no-op', 0)}, data reads {c.get('read', 0)} "
-        f"(terraform {result['terraform_version']})",
+        f"delete {c.get('delete', 0)}, unchanged {c.get('no-op', 0)}, data reads {c.get('read', 0)}; "
+        f"import {c.get('import', 0)}, move {c.get('move', 0)}, forget {c.get('forget', 0)} "
+        f"(tool version {result['terraform_version']})",
         "",
     ]
+    if result.get("refactors"):
+        lines += ["### Refactors", "", "| Kind | Address | Detail |", "|---|---|---|"]
+        for r in result["refactors"]:
+            lines.append(f"| {r['kind']} | `{r['address']}` | {r['detail']} |")
+        destroys = c.get("delete", 0) + c.get("replace", 0)
+        lines += ["", "Refactor check: " + ("PASS, zero deletes/replaces" if destroys == 0
+                  else f"{destroys} delete/replace actions alongside refactors; explain each"), ""]
     if not result["findings"]:
         lines.append("No risky changes detected by the heuristics. Still read the attribute diff.")
         return "\n".join(lines)
-    lines += ["| Severity | Kind | Address | Why |", "|---|---|---|---|"]
+    lines += ["### Findings", "", "| Severity | Kind | Address | Why |", "|---|---|---|---|"]
     for f in result["findings"]:
         why = f["why"].replace("|", "\\|")
         lines.append(f"| {f['severity']} | {f['kind']} | `{f['address']}` | {why} |")

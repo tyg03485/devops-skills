@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Write an RFC for a tool gateway that injects users' SaaS tokens into agent sandboxes",
+    "should_trigger": true
+  },
+  {
+    "query": "Write up the design for letting marketing deploy LLM apps safely on our platform",
+    "should_trigger": true
+  },
+  {
+    "query": "Draft an ADR for moving LLM calls behind a single gateway",
+    "should_trigger": true
+  },
+  {
+    "query": "Threat model and design a sandbox for running vibe-coded scripts",
+    "should_trigger": true
+  },
+  {
+    "query": "I need a design doc for per-team LLM budgets in our gateway",
+    "should_trigger": true
+  },
+  {
+    "query": "Poke holes in rfcs/0003-quota-service.md",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a postmortem for yesterday's outage",
+    "should_trigger": false
+  },
+  {
+    "query": "Summarise RFC 8693 for me",
+    "should_trigger": false
+  },
+  {
+    "query": "Write release notes for v2",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this terraform PR",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Review the Helm values change for the model server in this PR",
+    "should_trigger": true
+  },
+  {
+    "query": "Is this new gateway service ready for prod?",
+    "should_trigger": true
+  },
+  {
+    "query": "Should our agent sandboxes run on Istio ambient or Cilium?",
+    "should_trigger": true
+  },
+  {
+    "query": "Harden this Deployment manifest, it runs user-submitted code",
+    "should_trigger": true
+  },
+  {
+    "query": "We're deciding which kube-proxy mode to use on the new clusters, help me think it through",
+    "should_trigger": true
+  },
+  {
+    "query": "Pods keep getting OOMKilled since this morning, find out why",
+    "should_trigger": false
+  },
+  {
+    "query": "Add a node pool in terraform",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a postmortem for the cluster upgrade outage",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain what a PodDisruptionBudget is",
+    "should_trigger": false
+  },
+  {
+    "query": "Review the RFC for our multi-tenant platform",
+    "should_trigger": false
+  }
+]

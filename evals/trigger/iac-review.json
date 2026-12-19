@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Review my branch in the network repo against main, plan.json attached",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you sanity-check this terraform PR before I merge it?",
+    "should_trigger": true
+  },
+  {
+    "query": "Here's a diff that adds an IAM binding, anything risky?",
+    "should_trigger": true
+  },
+  {
+    "query": "Is this plan safe? it shows 3 replaces",
+    "should_trigger": true
+  },
+  {
+    "query": "Look over the PR that moves our buckets to the new layout",
+    "should_trigger": true
+  },
+  {
+    "query": "Add a firewall rule for the batch subnet",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this Helm values change for the model server",
+    "should_trigger": false
+  },
+  {
+    "query": "Poke holes in our sandbox RFC",
+    "should_trigger": false
+  },
+  {
+    "query": "Write terraform tests for this module",
+    "should_trigger": false
+  },
+  {
+    "query": "Why are pods OOMKilled in prod?",
+    "should_trigger": false
+  }
+]

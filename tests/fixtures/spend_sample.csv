@@ -1,0 +1,6 @@
+start_time,team,model,status,prompt_tokens,completion_tokens,spend,prompt_hash
+2026-01-01T10:00:00Z,team-a,big-model,success,1000,200,0.050,h1
+2026-01-01T10:01:00Z,team-a,big-model,success,1000,200,0.050,h1
+2026-01-01T10:02:00Z,team-b,small-model,success,500,100,0.002,h2
+2026-01-02T09:00:00Z,team-a,big-model,failed,1000,0,0.030,h3
+2026-01-03T09:00:00Z,team-b,big-model,success,2000,500,0.120,h4

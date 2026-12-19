@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Where are our subnet naming and CIDR rules written down? They're scattered across the network repos, collect them",
+    "should_trigger": true
+  },
+  {
+    "query": "We're mid-migration from the old envs/ layout to live/. Figure out which structure is standard and write it up",
+    "should_trigger": true
+  },
+  {
+    "query": "Build a conventions file for our terraform repos so the agent stops guessing names",
+    "should_trigger": true
+  },
+  {
+    "query": "Scan ~/src/infra-* and tell me the layer order and which repo owns what",
+    "should_trigger": true
+  },
+  {
+    "query": "Refresh our infra conventions doc, the migration of clusters finished last month",
+    "should_trigger": true
+  },
+  {
+    "query": "Add a /22 subnet for the batch pool in staging",
+    "should_trigger": false
+  },
+  {
+    "query": "Review my terraform PR against main",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a style guide for terraform modules in general",
+    "should_trigger": false
+  },
+  {
+    "query": "What CIDR is 10.4.0.0/14 in decimal ranges?",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain how terraform remote state works",
+    "should_trigger": false
+  }
+]

@@ -8,7 +8,7 @@
     {
       "name": "devops-skills",
       "source": "./",
-      "description": "Layered Terraform change and review, platform RFC write and review, read-only AI infra investigation"
+      "description": "Layered Terraform change and review, Kubernetes workload review, platform RFC write and review, read-only AI infra investigation, postmortems, LLM cost review"
     }
   ]
 }

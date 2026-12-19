@@ -21,6 +21,30 @@ Rules for coding agents and humans changing this repo.
 - Put your own deny-list regexes in `.leakcheck.local` (gitignored) and run
   `make leaks` before every push.
 
+## Write goals, not answers
+- A skill states goals, criteria, evidence and method, so it stays valid as
+  tools, modes and versions change. Never present a mechanism or version as
+  the standing answer.
+- Ecosystem names (Kubernetes, Terraform, Istio, Cilium, LiteLLM, OAuth 2.0
+  and the like) may be used freely. Mechanisms and modes inside them (for
+  example kube-proxy iptables / IPVS / nftables modes, eBPF datapaths, a
+  gateway's routing-strategy names) appear only as examples, in a paragraph or
+  list item that says "e.g.", "for example" or "such as", never as a ranking.
+- Security mechanisms are judged by stated properties (verified identity per
+  hop, traceable delegation, scoping, holder binding, revocation lag, fail
+  closed, auditability, blast radius) so new paradigms can be weighed the same
+  way.
+- The skill tells the agent to enumerate the options that exist **now**,
+  read current docs (cite version and date) and judge them by the criteria,
+  with the user's own measurements.
+- Version-specific facts, config keys and query syntax go in
+  `references/adapters/*.md`, which start with the dated "Adapter:" notice
+  and are always "verify before use". Scripts may hold concrete patterns;
+  keep them in sync with the matching adapter.
+- `make validate` fails if a skill body or a non-adapter reference names a
+  term from `tools/concept_terms.txt` outside an example context. Add new
+  mechanism names there.
+
 ## Skill format (portable across Claude Code, Codex, Zed)
 - Frontmatter keys: `name`, `description`, `license`, `metadata`, and only if
   needed `compatibility`, `allowed-tools`. Claude Code-only keys (`hooks`)

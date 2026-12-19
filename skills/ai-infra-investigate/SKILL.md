@@ -1,6 +1,6 @@
 ---
 name: ai-infra-investigate
-description: Find the root cause of a problem in AI infrastructure - LLM gateways and proxies (LiteLLM, Portkey, Envoy AI Gateway, Kong AI), model serving (vLLM, SGLang, TGI, Ollama, KServe, Triton), LLM observability (Langfuse, Arize Phoenix, Helicone, OpenTelemetry GenAI), their databases, caches and queues, on Kubernetes or a cloud - strictly read-only, using the user's local credentials. Correlates metrics, logs, traces and cluster state (VictoriaMetrics/Prometheus, VictoriaLogs/Loki/Elasticsearch/cloud logging, kubectl) against explicit hypotheses. Use for errors (429, 5xx, timeouts), latency, fallback or routing problems, missing traces, OOMs, GPU or KV-cache pressure, and cost spikes. Never changes anything.
+description: Find the root cause of a live or recent problem in AI infrastructure, strictly read-only with the user's local credentials - LLM gateways and proxies (e.g. LiteLLM, Portkey, Envoy AI Gateway), model serving engines (e.g. vLLM, SGLang, KServe), LLM observability (e.g. Langfuse, OpenTelemetry), and the databases, caches and queues behind them, on Kubernetes or a cloud. Correlates alerts, metrics, logs, traces and cluster state (e.g. Prometheus or VictoriaMetrics, VictoriaLogs, Loki, cloud logging) against explicit hypotheses. Use whenever the user says things like "why is the gateway throwing 429s/5xx", "latency regressed after the deploy", "model server alert firing", "traces are missing", "pods keep getting OOMKilled", or a sudden spend spike tied to errors, retries or a loop. For recurring or structural spend reviews use llm-cost-review; to write up a resolved incident use postmortem-write. Never changes anything.
 license: Apache-2.0
 metadata:
   version: "0.1.0"
@@ -48,6 +48,18 @@ Get or infer, in one short block:
 - **What changed** near the start: deploys (`kubectl rollout history`,
   ReplicaSet ages, image tags), config changes, provider status pages, traffic
   shifts, quota changes.
+- **Live or over?** If users are still affected, say early which mitigation
+  a human could take while you keep looking (roll back the last change, fail
+  over to another provider or region, shed a noisy tenant), with the evidence
+  for it. Root cause can follow.
+
+## 1b. Read what monitoring already knows
+
+Before writing queries: firing and pending alerts, active silences and
+inhibitions, SLO burn rates, and whether alert rules themselves are erroring
+(a broken rule is a blind spot). Read only; never create or change silences.
+If the alert source can't be reached, report alert state as **unverified**,
+not as "no alerts".
 
 ## 2. Map the request path
 
@@ -74,10 +86,26 @@ metric name, label or time range.
   lines in the window before filtering.
 - Cluster: `kubectl get pods,events -n <ns> --sort-by=.lastTimestamp` around
   the start time.
+- Check the target really exists in the data (the namespace, service or
+  model appears in label values or log fields) before concluding anything
+  from its absence; read metric metadata for the type (a counter needs a rate,
+  a gauge doesn't).
+- Keep queries cheap: always an explicit time window, the most selective
+  stream or label filter first, only the fields you need, instant queries
+  before range queries. A heavy query against a struggling observability
+  backend can make the incident worse.
+- End discovery with a **coverage line**: which backends have data for this
+  target and window, and which don't.
 
-Query syntax for each backend is in `references/signal-adapters.md`.
+If the harness supports parallel workers, discovery per backend can run in
+parallel; workers return raw findings and a status (complete, partial,
+failed), and only you form hypotheses.
 
-## 4. Form at most three hypotheses
+How to read each signal type is in `references/signals.md`; dated query
+syntax for some common backends is in `references/adapters/`, to verify
+against the deployed version before use.
+
+## 4. Form hypotheses, at most three at a time
 
 For each, write what it predicts in **two different signal types**, for
 example:
@@ -87,12 +115,19 @@ example:
 > rising at T; our request rate did not jump (else H2).
 
 Use `references/playbooks.md` for the common failure patterns and the
-signals that separate them.
+signals that separate them, and the signal hierarchy in
+`references/signals.md` when signals disagree (logs explain, they don't
+decide).
 
 ## 5. Test them
 
+- Test one hypothesis at a time, starting with the most likely.
 - Query the smallest window that covers the onset plus a baseline (the same
   window one day or one week earlier).
+- When only part of the traffic fails, compare the failure rate per
+  attribute (model, deployment, key or team, version, pod, region) against the
+  overall rate; an attribute with roughly double the rate that also covers
+  most failures is a strong lead.
 - Align timelines: metric step change, first error log line, pod events,
   deploy time. Causes come before effects.
 - Prefer rates and percentiles over averages (averages hide throttling and
@@ -102,6 +137,31 @@ signals that separate them.
   it stays open.
 - Stop when one hypothesis is confirmed and the others are ruled out, or when
   further queries can't change the conclusion. Say which.
+- After three hypotheses fail, stop adding queries and re-scope: wrong
+  window, wrong namespace or service, a data source not yet consulted, or a
+  question for the user.
+
+**Confidence.** Start at high. Drop to medium when a corroborating signal is
+missing or two failure modes both fit; drop to low when only one signal type
+supports it or signals conflict. Never claim high when the cause depends on
+application behaviour and the application's logs weren't available. Don't
+manufacture doubt either: state unambiguous findings plainly.
+
+**Valid outcomes include** "no incident: the alert fired but the system is
+healthy" (say why the alert fired), and, when the user supplied evidence but
+you have no access, a conclusion from that evidence plus the exact query that
+would settle it.
+
+**Red flags in your own reasoning:**
+
+| Thought | Why it's wrong |
+|---|---|
+| "The query returned nothing, so it's fine" | Usually a wrong name, label or window; discovery first |
+| "I know this metric's name" | Names differ by product and version; list them |
+| "One signal is enough" | Root cause needs two independent signal types |
+| "I'll correlate later" | Align the timeline as you go; causes precede effects |
+| "The average looks normal" | Averages hide tails and throttling |
+| "It restarted, so it's a memory leak" | One kill isn't a leak; look at the curve and the reason |
 
 ## 6. Report
 
@@ -116,8 +176,12 @@ Evidence:
 Ruled out: <hypothesis> - <the signal that ruled it out>
 Timeline (UTC): <HH:MM event> ...
 Suggested actions (for a human to run): <fix, mitigation, follow-up>
+Coverage: <backends with data / without>
 Gaps: <signals that were missing or inaccessible>
 ```
+
+For a live incident handed to someone else, add: what was tried, the
+current working theory, the next checks, and who owns the mitigation.
 
 Keep it short; the user can ask for the raw output. Don't hedge a finding the
 evidence clearly supports, and don't upgrade one it doesn't.

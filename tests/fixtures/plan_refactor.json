@@ -1,0 +1,6 @@
+{"format_version":"1.2","terraform_version":"1.9.5","resource_changes":[
+{"address":"module.net.google_compute_network.main","previous_address":"google_compute_network.main","mode":"managed","type":"google_compute_network","change":{"actions":["no-op"]}},
+{"address":"google_storage_bucket.adopted","mode":"managed","type":"google_storage_bucket","change":{"actions":["no-op"],"importing":{"id":"my-bucket"}}},
+{"address":"google_compute_instance.gone","mode":"managed","type":"google_compute_instance","action_reason":"delete_because_no_resource_config","change":{"actions":["delete"]}}
+],
+"resource_drift":[{"address":"google_storage_bucket.logs","mode":"managed","type":"google_storage_bucket","change":{"actions":["update"]}}]}

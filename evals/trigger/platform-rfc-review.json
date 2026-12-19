@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Poke holes in rfcs/0003-quota-service.md",
+    "should_trigger": true
+  },
+  {
+    "query": "Sanity-check this agent sandbox design before the review meeting",
+    "should_trigger": true
+  },
+  {
+    "query": "Review our credential gateway RFC for authz gaps",
+    "should_trigger": true
+  },
+  {
+    "query": "Is this design stateless enough to run with 3 replicas? doc attached",
+    "should_trigger": true
+  },
+  {
+    "query": "Threat model this proposal for running user code next to our LLM gateway",
+    "should_trigger": true
+  },
+  {
+    "query": "Draft an RFC for a new quota service",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this Python PR that implements the gateway",
+    "should_trigger": false
+  },
+  {
+    "query": "Review my terraform plan",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain OAuth 2.0 token exchange",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a postmortem",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Investigate the prod gateway but don't change anything, read-only only",
+    "should_trigger": true
+  },
+  {
+    "query": "Just look at the cluster, no changes",
+    "should_trigger": true
+  },
+  {
+    "query": "Turn on read-only mode for this session, we're in prod",
+    "should_trigger": true
+  },
+  {
+    "query": "Help me debug prod, make sure you can't run kubectl apply",
+    "should_trigger": true
+  },
+  {
+    "query": "We're on an incident bridge, look but do not touch",
+    "should_trigger": true
+  },
+  {
+    "query": "Make kubectl read-only for my whole team via RBAC",
+    "should_trigger": false
+  },
+  {
+    "query": "Apply this manifest to staging",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain Kubernetes RBAC roles",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a read-only IAM policy in terraform",
+    "should_trigger": false
+  },
+  {
+    "query": "Review my Deployment",
+    "should_trigger": false
+  }
+]

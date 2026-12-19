@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Copy helper scripts from tools/ into the skills that bundle them.
+"""Copy helper scripts from tools/ (and shared adapter notes) into the skills
+that bundle them, so every skill folder is self-contained.
 
   python3 tools/sync_scripts.py           # copy
   python3 tools/sync_scripts.py --check   # exit 1 if any copy differs
@@ -14,12 +15,31 @@ SYNC = {
     "cidr_check.py": ["infra-conventions-discover", "iac-change", "iac-review"],
     "plan_risk.py": ["iac-change", "iac-review"],
     "readonly_guard.py": ["readonly-guard"],
+    "cost_breakdown.py": ["llm-cost-review"],
+}
+
+
+# Shared reference folders: source skill -> skills that carry a copy.
+SHARED_DIRS = {
+    os.path.join("iac-change", "references", "adapters"): ["iac-review"],
 }
 
 
 def main():
     check = "--check" in sys.argv[1:]
     stale = []
+    for src_rel, skills in SHARED_DIRS.items():
+        src_dir = os.path.join(ROOT, "skills", src_rel)
+        for fn in sorted(os.listdir(src_dir)):
+            src = os.path.join(src_dir, fn)
+            for skill in skills:
+                dst = os.path.join(ROOT, "skills", skill, "references", "adapters", fn)
+                if check:
+                    if not os.path.exists(dst) or not filecmp.cmp(src, dst, shallow=False):
+                        stale.append(dst)
+                    continue
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(src, dst)
     for script, skills in SYNC.items():
         src = os.path.join(ROOT, "tools", script)
         for skill in skills:

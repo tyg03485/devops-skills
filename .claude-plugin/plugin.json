@@ -1,7 +1,7 @@
 {
   "name": "devops-skills",
-  "version": "0.1.0",
-  "description": "Skills for DevOps and AI infrastructure work: layered Terraform changes and reviews on GCP, AWS and Azure, platform RFCs for multi-tenant LLM and agent systems, and read-only AI infra investigations.",
+  "version": "0.2.0",
+  "description": "Skills for DevOps and AI infrastructure work: layered Terraform changes and reviews on GCP, AWS and Azure, platform RFCs for multi-tenant LLM and agent systems, read-only AI infra investigations and postmortems, Kubernetes workload review, and LLM cost review.",
   "license": "Apache-2.0",
   "keywords": ["terraform", "gcp", "aws", "azure", "kubernetes", "rfc", "sre", "llm", "observability"]
 }

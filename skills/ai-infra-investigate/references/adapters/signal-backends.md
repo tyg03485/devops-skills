@@ -1,4 +1,11 @@
-# Reading signals from common backends (read-only)
+# Query syntax for common signal backends (read-only)
+
+> **Adapter: concrete examples, not recommendations.** Written 2026-12.
+> Product names, configuration keys, syntax and lifecycle status in this file
+> go out of date. Before using anything here, check it against the current
+> documentation for the version in use; where they differ, the documentation
+> wins. The skill's method does not depend on this file; it only saves lookup
+> time for the products named.
 
 Endpoints and auth come from the private investigation file. Always use
 `curl -G` with `--data-urlencode` for queries, so the request is a GET and the
@@ -80,3 +87,26 @@ kubectl get nodes -o wide; kubectl describe node <n>   # pressure, allocatable, 
 
 VictoriaMetrics publishes agent skills for MetricsQL and LogsQL queries; use
 them for query syntax when installed, and this skill for the method.
+
+## Alert state (read-only GETs; never create or expire silences)
+
+```bash
+curl -sG "$B/api/v1/alerts" | jq '.data.alerts[] | {labels, state, activeAt}'      # Prometheus-compatible rule evaluator
+curl -sG "$B/api/v1/rules" | jq '.data.groups[].rules[] | select(.health != "ok") | {name, health, lastError}'
+curl -sG "$AM/api/v2/alerts" --data-urlencode 'active=true'                          # Alertmanager
+curl -sG "$AM/api/v2/silences" | jq '.[] | select(.status.state=="active")'
+```
+
+## Metric metadata and existence checks
+
+```bash
+curl -sG "$B/api/v1/metadata" --data-urlencode 'metric=<name>'                       # type: counter/gauge/histogram
+curl -sG "$B/api/v1/label/namespace/values" | jq -r '.data[]' | grep -x '<ns>'       # does the target exist?
+```
+
+## Credentials without leaking them
+
+Put headers in a config file readable only by you and pass it with
+`curl -K <file>` (contents like `header = "Authorization: Bearer <token>"`),
+so the token is not in argv, process listings or shell history. Never cat
+or echo the file.

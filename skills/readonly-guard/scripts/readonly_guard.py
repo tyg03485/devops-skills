@@ -131,7 +131,7 @@ def check_simple(toks: list[str]) -> str | None:
                 "node", "ruby", "perl", "source", "."}:
         # Allow running the bundled read-only helper scripts.
         if prog.startswith("python") and words and re.search(
-                r"(plan_risk|cidr_check|readonly_guard)\.py$", words[0]):
+                r"(plan_risk|cidr_check|readonly_guard|cost_breakdown)\.py$", words[0]):
             return None
         return f"{prog} can run anything; run the inner command directly"
     if prog == "sed":

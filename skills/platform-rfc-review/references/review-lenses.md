@@ -1,6 +1,31 @@
 # Review lenses for multi-tenant LLM / agent / user-code platforms
 
 Each lens: what to look for (red flags), questions to ask, typical fixes.
+Standards and products are named as examples; the properties and questions
+are what the review checks.
+
+## 0. Security properties, whatever the mechanism
+
+Judge every authentication, authorization and delegation mechanism by the
+same properties, so today's standards (for example OAuth 2.0 and OpenID
+Connect, OAuth 2.0 Token Exchange (RFC 8693), mTLS with workload identity
+such as SPIFFE, sender-constrained tokens such as DPoP, policy engines) and
+any paradigm that appears later are compared on equal terms:
+
+| Property | Question |
+|---|---|
+| Authenticated identity at every hop | Is every caller, human or workload, proven by a credential the receiver verifies, not asserted in the request? |
+| Delegation is traceable | When a component acts for a user, can the receiver and the audit log tell the user from the actor? |
+| Least privilege and scoping | Is each credential limited to one audience, the needed actions, and a short life? |
+| Possession, not just bearer | Can a stolen credential be replayed elsewhere, or is it bound to its holder? |
+| Revocation and its lag | How quickly does a withdrawn grant stop working end to end, and is that a stated target? |
+| Consent and policy are explicit | Where is the decision "may A act for B on C" stored and checked, and by whom? |
+| Fail closed | What happens when the issuer, policy store or verifier is unavailable? |
+| Auditability | Can you reconstruct who did what, as whom, when, from tamper-evident logs? |
+| Blast radius | What does one leaked credential or one compromised component reach? |
+
+When a design proposes a mechanism the reviewer hasn't seen before, fill this
+table for it instead of rejecting or accepting it by name.
 
 ## 1. Identity chain and authorization
 
@@ -30,8 +55,8 @@ Questions
 
 Fixes
 - Derive identity at the edge from a verified token; pass it inward as a
-  signed, audience-bound credential (for example an RFC 8693 token exchange
-  with an `act` claim for delegation).
+  signed, audience-bound credential (for example an OAuth 2.0 Token Exchange, RFC 8693, with an actor claim
+  that records the acting party separately from the subject).
 - Keep user credentials outside the sandbox; inject per request at an egress
   proxy or tool gateway that re-checks consent.
 - Short-lived tokens (minutes), authz decision cached briefly, event-driven
@@ -42,8 +67,8 @@ Fixes
 ## 2. Untrusted code, prompts and egress
 
 Red flags
-- Plain containers for arbitrary user code with shared kernel and no extra
-  sandbox (gVisor, Kata, microVM) or separate nodes.
+- Plain containers for arbitrary user code with a shared kernel and no
+  stronger isolation (sandboxed runtime or VM-level isolation, e.g. gVisor, Kata, microVMs) or separate nodes.
 - Open egress, or an allowlist enforced only by an in-sandbox setting.
 - Reachable cloud metadata endpoint, Kubernetes API, internal services, or
   other tenants' pods.

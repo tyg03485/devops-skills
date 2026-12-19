@@ -1,4 +1,4 @@
-# Layered Terraform estates: how changes should flow
+# Layered infrastructure-as-code estates: how changes should flow
 
 ## Typical layers
 
@@ -27,17 +27,17 @@ The exact split differs per team; the conventions file is the authority.
    make in their layer should not require touching the network layer.
    If they do every time, the boundary is wrong; raise it, don't hack it.
 6. **Migration = two states, one owner at a time.** Moving an object
-   between states is `removed` (keep the object) in the old one, then
-   `import` in the new one. Never declare it in both, even briefly.
+   between states is forget-without-destroy in the old one, then import
+   in the new one. Never declare it in both, even briefly.
 
 ## Smells a reviewer should catch
 
-- A `terraform_remote_state` or data lookup that reads a *higher* layer.
+- A remote-state read or data lookup that reads a *higher* layer.
 - The same resource address or the same cloud name declared in two repos.
 - Hard-coded self links, ARNs, resource IDs, IP addresses that exist as an
   output somewhere.
 - A new directory that copies a legacy layout next to the standard one.
-- `count`/`for_each` keyed on a list index (reordering recreates things).
+- Repeated resources keyed by list position (reordering recreates things).
 - Environment differences expressed as copy-pasted directories when the
   standard structure uses one module with per-env inputs (or the reverse).
 - Provider or module versions that float.
@@ -45,14 +45,14 @@ The exact split differs per team; the conventions file is the authority.
 ## Moving from legacy to standard structure
 
 1. Freeze changes to the object in the legacy state.
-2. PR 1 (new location): declare the object plus an `import` block. Plan shows
-   import and **no** changes. Fix attribute differences until it does.
-3. PR 2 (legacy location): replace the resource with a `removed` block,
-   `lifecycle { destroy = false }`. Plan shows "will no longer be managed",
-   **no** destroy.
-4. Apply PR 2, then PR 1 (or the order your tooling needs, as long as no apply
-   happens while both declare the object).
+2. Change 1 (new location): declare the object plus a declarative import.
+   Plan shows the import and **no** changes. Fix attribute differences until
+   it does.
+3. Change 2 (legacy location): replace the declaration with a declarative
+   forget-without-destroy. Plan shows "no longer managed", **no** destroy.
+4. Apply change 2, then change 1 (or the order your tooling needs, as long as
+   no apply happens while both declare the object).
 5. Update consumers to read the new layer's outputs.
 
-On Terraform < 1.7 there is no `removed` block; the legacy side needs a
-reviewed `terraform state rm` run by a human.
+If the tool version lacks declarative forget, the legacy side needs a
+reviewed imperative state removal run by a human.

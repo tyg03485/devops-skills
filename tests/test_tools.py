@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 
 import cidr_check  # noqa: E402
+import cost_breakdown  # noqa: E402
 import plan_risk  # noqa: E402
 import readonly_guard  # noqa: E402
 
@@ -36,6 +37,18 @@ class PlanRisk(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             rc = plan_risk.main([os.path.join(FIX, "plan_sample.json"), "--fail-on", "high"])
         self.assertEqual(rc, 1)
+
+
+class PlanRiskRefactor(unittest.TestCase):
+    def test_refactors_and_drift(self):
+        with open(os.path.join(FIX, "plan_refactor.json")) as fh:
+            r = plan_risk.analyse(json.load(fh))
+        self.assertEqual((r["counts"]["import"], r["counts"]["move"]), (1, 1))
+        kinds = {f["kind"] for f in r["findings"]}
+        self.assertIn("drift", kinds)
+        md = plan_risk.to_markdown(r)
+        self.assertIn("delete_because_no_resource_config", md)
+        self.assertIn("Refactor check: 1 delete/replace", md)
 
 
 class CidrCheck(unittest.TestCase):
@@ -94,6 +107,34 @@ class ReadonlyGuard(unittest.TestCase):
     def test_block(self):
         for c in self.BLOCK:
             self.assertIsNotNone(readonly_guard.check(c), c)
+
+
+class CostBreakdown(unittest.TestCase):
+    def run_cli(self, *args):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = cost_breakdown.main([os.path.join(FIX, "spend_sample.csv"), *args])
+        return rc, buf.getvalue()
+
+    def test_breakdown(self):
+        rc, out = self.run_cli("--cost", "spend", "--group", "model", "--time", "start_time",
+                               "--status", "status", "--hash", "prompt_hash")
+        self.assertEqual(rc, 0)
+        self.assertIn("| 1 | big-model | $0.2500 | 99.2%", out)
+        self.assertIn("1 failed requests (20.0%)", out)
+        self.assertIn("1 hashes repeat", out)
+
+    def test_prices_and_whatif(self):
+        rc, out = self.run_cli("--group", "model", "--in", "prompt_tokens", "--out", "completion_tokens",
+                               "--prices", os.path.join(FIX, "prices_sample.csv"),
+                               "--whatif", "big-model=small-model")
+        self.assertEqual(rc, 0)
+        self.assertIn("cost computed from", out)
+        self.assertIn("| big-model | small-model |", out)
+
+    def test_missing_column(self):
+        rc, _ = self.run_cli("--cost", "nope")
+        self.assertEqual(rc, 2)
 
 
 if __name__ == "__main__":

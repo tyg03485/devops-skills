@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Write the postmortem for yesterday's gateway outage from this investigation",
+    "should_trigger": true
+  },
+  {
+    "query": "We need a PIR for last week's cluster upgrade incident",
+    "should_trigger": true
+  },
+  {
+    "query": "Turn these incident notes and alert history into a blameless retro",
+    "should_trigger": true
+  },
+  {
+    "query": "Draft lessons learned and action items for the DNS incident",
+    "should_trigger": true
+  },
+  {
+    "query": "Write an incident report for the 2-hour model server outage",
+    "should_trigger": true
+  },
+  {
+    "query": "The gateway is down right now, help",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a runbook for rotating provider keys",
+    "should_trigger": false
+  },
+  {
+    "query": "Review our incident response process document",
+    "should_trigger": false
+  },
+  {
+    "query": "Write an RFC for better alerting",
+    "should_trigger": false
+  },
+  {
+    "query": "Summarise this week's tickets",
+    "should_trigger": false
+  }
+]

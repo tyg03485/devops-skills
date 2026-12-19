@@ -1,0 +1,42 @@
+[
+  {
+    "query": "LLM gateway 429s since 14:10 on two models, find out why, read-only",
+    "should_trigger": true
+  },
+  {
+    "query": "Latency on the model server regressed after the deploy, can you dig in?",
+    "should_trigger": true
+  },
+  {
+    "query": "Traces stopped showing up in our LLM observability tool but requests work",
+    "should_trigger": true
+  },
+  {
+    "query": "vLLM pods keep restarting with OOM, what's going on?",
+    "should_trigger": true
+  },
+  {
+    "query": "Spend tripled in the last hour and errors are up, investigate",
+    "should_trigger": true
+  },
+  {
+    "query": "Why did LLM spend go up last month and what should we route to cheaper models?",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the postmortem for yesterday's gateway outage",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this Helm chart for the gateway",
+    "should_trigger": false
+  },
+  {
+    "query": "Set up dashboards for our gateway",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain PromQL rate vs irate",
+    "should_trigger": false
+  }
+]

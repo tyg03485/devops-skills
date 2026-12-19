@@ -1,0 +1,4 @@
+# example prices for tests only, not real
+model,input_per_mtok,output_per_mtok,cached_input_per_mtok
+big-model,30,90,3
+small-model,3,9,0.3

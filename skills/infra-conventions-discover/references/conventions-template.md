@@ -59,12 +59,19 @@ Sizing rules (for example pod range per node, max pods per node, subnet sizes pe
 | Key | Required on | Allowed values | Status | Source |
 |---|---|---|---|---|
 
-## 6. Modules, providers, state
+## 6. Tooling, modules, providers, state
+
+| Layer | IaC tool + version floor | Lock file committed | Backend | Plans run in | Source |
+|---|---|---|---|---|---|
 
 - Module sources and pinning rule:
-- Provider version policy:
+- Provider version policy (upgrades in their own change?):
 - State backend and key layout:
 - Lock / concurrency rules:
+- Secrets kept out of state and plan artifacts how; who may read plan artifacts:
+- Drift policy: who reconciles, scheduled drift checks, allowed "ignore changes" uses:
+- Policy engine(s), what they evaluate (changed only, or unchanged resources too):
+- Unmanaged objects: how they are found and adopted:
 
 ## 7. Safety defaults
 
@@ -73,6 +80,18 @@ Deletion protection, public access prevention, encryption keys, allowed regions,
 ## 8. Change process
 
 Who plans, who applies, required reviewers, apply order across layers, freeze windows.
+
+## 9. Kubernetes workloads (used by k8s-workload-review)
+
+- Namespaces and their Pod Security levels (enforce / warn):
+- Required labels and annotations on workloads:
+- Allowed image registries and tag policy:
+- Resource policy (requests required, CPU limits yes/no, QoS for critical services):
+- PDB / HPA / spread defaults:
+- Ingress / Gateway classes and TLS rules:
+- NetworkPolicy default (deny / allow) per namespace:
+- Workload identity pattern (one service account per workload, naming):
+- Secrets delivery mechanism:
 
 ## Open questions
 

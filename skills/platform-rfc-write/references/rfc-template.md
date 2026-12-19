@@ -30,11 +30,7 @@ Non-goals:
 1. <actor> -> <component>: <what>, authenticated with <credential, issuer, audience, lifetime>
 2. ...
 
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant P as Platform
-```
+<Sequence diagram as text-based diagram source, reviewable in a diff.>
 
 ### State
 | State | Owner | Store | Consistency need | If store is down |
