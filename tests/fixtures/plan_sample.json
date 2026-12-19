@@ -1,0 +1,9 @@
+{"format_version":"1.2","terraform_version":"1.9.5","resource_changes":[
+{"address":"google_compute_subnetwork.gke","mode":"managed","type":"google_compute_subnetwork","change":{"actions":["delete","create"],"replace_paths":[["ip_cidr_range"]]}},
+{"address":"google_project_iam_binding.viewers","mode":"managed","type":"google_project_iam_binding","change":{"actions":["create"]}},
+{"address":"google_storage_bucket.logs","mode":"managed","type":"google_storage_bucket","change":{"actions":["update"]}},
+{"address":"aws_s3_bucket.old","mode":"managed","type":"aws_s3_bucket","change":{"actions":["delete"]}},
+{"address":"azurerm_resource_group.rg","mode":"managed","type":"azurerm_resource_group","change":{"actions":["no-op"]}},
+{"address":"data.google_project.p","mode":"data","type":"google_project","change":{"actions":["read"]}},
+{"address":"random_id.x","mode":"managed","type":"random_id","change":{"actions":["create","delete"],"replace_paths":[["keepers"]]}}
+]}

@@ -1,0 +1,14 @@
+{
+  "name": "devops-skills",
+  "description": "DevOps and AI infrastructure skills",
+  "owner": {
+    "name": "tyg03485"
+  },
+  "plugins": [
+    {
+      "name": "devops-skills",
+      "source": "./",
+      "description": "Layered Terraform change and review, platform RFC write and review, read-only AI infra investigation"
+    }
+  ]
+}

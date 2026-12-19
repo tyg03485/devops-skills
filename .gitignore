@@ -1,0 +1,9 @@
+# private deny list for tools/leak_check.sh
+.leakcheck.local
+# never commit real conventions or environment files here
+config/*.md
+!config/*.example.md
+secrets/
+*.tfplan
+plan.json
+__pycache__/

@@ -1,0 +1,4 @@
+# example registry (placeholders, documentation-style values)
+10.0.0.0/16   vpc-a [parent]
+10.0.0.0/20   vpc-a/subnet-1
+10.0.16.0/20  vpc-a/subnet-2
