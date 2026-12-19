@@ -100,7 +100,7 @@ Skills trigger on their own when a request matches; you can also name them.
 - "Review my branch against main in the network repo; plan is in plan.json" -> `iac-review`
 - "Draft an RFC for a tool gateway that injects users' SaaS tokens into agent sandboxes" -> `platform-rfc-write`
 - "Poke holes in rfcs/0003-quota-service.md" -> `platform-rfc-review`
-- "LLM gateway 429s since 14:10 SGT on two models, find out why, read-only" -> `ai-infra-investigate` (+ `readonly-guard` in Claude Code)
+- "LLM gateway 429s since 14:10 UTC on two models, find out why, read-only" -> `ai-infra-investigate` (+ `readonly-guard` in Claude Code)
 
 ## Safety model
 
